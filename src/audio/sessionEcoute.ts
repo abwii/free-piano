@@ -1,0 +1,59 @@
+import { Analyseur, seuilDeSilence } from './analyseur';
+import type { Hauteur } from './detecteurHauteur';
+import { SuiviNotes, type EvenementNote } from './suiviNotes';
+
+const BLOCS_DE_CALIBRAGE = 24; // environ une seconde
+
+export interface Mesure {
+  bloc: Float32Array;
+  frequenceEchantillonnage: number;
+  niveau: number;
+  /** Vrai si le son dépasse le bruit ambiant. */
+  audible: boolean;
+  hauteur: Hauteur | null;
+  evenements: EvenementNote[];
+  fenetreAccord: Float32Array;
+  /** Fréquence de référence utilisée pour nommer les notes. */
+  la: number;
+}
+
+/** Une écoute, de la mesure du bruit ambiant jusqu'aux notes reconnues. */
+export class SessionEcoute {
+  private readonly analyseur: Analyseur;
+  private readonly suivi = new SuiviNotes();
+  private readonly niveauxAmbiants: number[] = [];
+
+  constructor(private readonly frequenceEchantillonnage: number) {
+    this.analyseur = new Analyseur(frequenceEchantillonnage);
+  }
+
+  /** Renvoie null tant que le bruit ambiant est en cours de mesure. */
+  traiter(bloc: Float32Array): Mesure | null {
+    const trame = this.analyseur.ajouter(bloc);
+
+    if (this.niveauxAmbiants.length < BLOCS_DE_CALIBRAGE) {
+      this.niveauxAmbiants.push(trame.niveau);
+      if (this.niveauxAmbiants.length === BLOCS_DE_CALIBRAGE) {
+        this.suivi.seuilSilence = seuilDeSilence(this.niveauxAmbiants);
+      }
+      return null;
+    }
+
+    const audible = trame.niveau >= this.suivi.seuilSilence;
+    return {
+      bloc,
+      frequenceEchantillonnage: this.frequenceEchantillonnage,
+      niveau: trame.niveau,
+      audible,
+      hauteur: audible ? trame.hauteur : null,
+      evenements: this.suivi.traiter(trame),
+      fenetreAccord: this.analyseur.fenetreAccord,
+      la: this.suivi.la,
+    };
+  }
+
+  /** Décale la référence pour suivre un clavier légèrement désaccordé. */
+  accorder(ecartCents: number): void {
+    this.suivi.la *= 2 ** (ecartCents / 1200);
+  }
+}

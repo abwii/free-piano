@@ -1,0 +1,129 @@
+:root {
+  color-scheme: light dark;
+  --fond: light-dark(#fafaf8, #16171a);
+  --texte: light-dark(#1d1e22, #ececee);
+  --discret: light-dark(#63656d, #a2a4ad);
+  --bordure: light-dark(#d8d8d2, #383a42);
+  --accent: light-dark(#2f5fd0, #7fa4ff);
+  --juste: light-dark(#1b7a43, #5fd08c);
+  font-family: system-ui, sans-serif;
+  background: var(--fond);
+  color: var(--texte);
+}
+
+body {
+  margin: 0;
+}
+
+main {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+h2 {
+  margin-top: 2rem;
+  font-size: 1rem;
+}
+
+button,
+select,
+.bouton {
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border: 1px solid var(--bordure);
+  border-radius: 0.5rem;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+select option {
+  background: var(--fond);
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+button[aria-pressed='true'] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.barre {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.discret {
+  color: var(--discret);
+}
+
+.grande-note {
+  margin: 1rem 0 0;
+  text-align: center;
+  font-size: 5rem;
+  font-weight: 700;
+}
+
+.centre {
+  text-align: center;
+}
+
+.cible {
+  font-size: 2.5rem;
+  margin: 0;
+}
+
+.historique {
+  min-height: 1.5em;
+  line-height: 1.8;
+}
+
+.notes-accord {
+  display: flex;
+  gap: 0.75rem;
+  padding: 0;
+  list-style: none;
+}
+
+.notes-accord li {
+  flex: 1;
+  padding: 1.5rem 0.5rem;
+  border: 2px solid var(--bordure);
+  border-radius: 0.75rem;
+  text-align: center;
+  font-size: 1.75rem;
+}
+
+.notes-accord li.entendue {
+  border-color: var(--juste);
+  color: var(--juste);
+}
+
+.reussite {
+  color: var(--juste);
+}
+
+a {
+  color: var(--accent);
+}
+
+.bouton {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--accent);
+  border-radius: 0.5rem;
+  text-decoration: none;
+}
+
+a[aria-current='page'] {
+  color: inherit;
+  font-weight: 700;
+}
