@@ -21,6 +21,13 @@ Ce que l'application propose :
 La version en ligne suit la branche `main` : elle est mise à jour à chaque envoi,
 une fois les vérifications passées.
 
+## Installer sur un téléphone ou une tablette
+
+Ouvre la version en ligne dans Chrome, puis choisis « Ajouter à l'écran
+d'accueil » ou « Installer l'application » dans le menu. Après une première
+visite, elle fonctionne aussi sans connexion. Une mise à jour s'applique quand
+l'application est refermée puis rouverte.
+
 ## Démarrer
 
 Il faut Node.js 22.12 ou plus récent.

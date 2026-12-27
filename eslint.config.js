@@ -14,6 +14,20 @@ export default defineConfig(
     },
   },
   {
+    files: ['outils/service-worker.js'],
+    languageOptions: {
+      globals: {
+        self: 'readonly',
+        caches: 'readonly',
+        location: 'readonly',
+        fetch: 'readonly',
+        Request: 'readonly',
+        URL: 'readonly',
+        __FICHIERS__: 'readonly',
+      },
+    },
+  },
+  {
     // Le capteur audio s'exécute dans un contexte à part, avec ses propres globales.
     files: ['public/capteur-audio.js'],
     languageOptions: {
