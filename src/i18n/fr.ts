@@ -91,6 +91,10 @@ export const fr = {
     deux: 'Les deux mains',
     droite: 'Main droite',
     gauche: 'Main gauche',
+    de: 'De la mesure',
+    a: 'à la mesure',
+    boucle: 'En boucle',
+    vide: 'Aucune note à jouer dans ce passage pour cette main.',
     ecouter: 'Écouter',
     arreter: "Arrêter l'écoute",
     consigne:
@@ -109,6 +113,7 @@ export const fr = {
     },
   },
   rythme: {
+    accords: 'Le mode en rythme ne sait pas encore juger les accords : reste à ton rythme.',
     uneMain: 'En rythme, travaille une main à la fois : choisis la main droite ou la main gauche.',
     aMonRythme: 'À mon rythme',
     enRythme: 'En rythme',

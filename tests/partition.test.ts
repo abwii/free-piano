@@ -5,7 +5,14 @@ import { importerPartition } from '../src/contenu/importer';
 import { MORCEAUX } from '../src/contenu/morceaux';
 import { ecrireSerie, SERIES, tirer } from '../src/exercices/lecture';
 import { debutPartition, suivrePartition } from '../src/exercices/suivrePartition';
-import { choisirMains, decouper, estPolyphonique, lireNotes } from '../src/theorie/partition';
+import {
+  choisirMains,
+  choisirPassage,
+  decouper,
+  depuisLeDebut,
+  estPolyphonique,
+  lireNotes,
+} from '../src/theorie/partition';
 
 const note = (step: string, duree = 1, autres = '', octave = 4) =>
   `<note>${autres}<pitch><step>${step}</step><octave>${octave}</octave></pitch><duration>${duree}</duration></note>`;
@@ -29,8 +36,8 @@ describe('lecture du MusicXML', () => {
         note('B', 1, '<tie type="stop"/>'),
     );
     expect(lireNotes(xml)).toEqual([
-      { midi: 66, debut: 0, duree: 1, main: 'droite' },
-      { midi: 71, debut: 2, duree: 2, main: 'droite' },
+      { midi: 66, debut: 0, duree: 1, main: 'droite', mesure: 1 },
+      { midi: 71, debut: 2, duree: 2, main: 'droite', mesure: 1 },
     ]);
   });
 
@@ -55,6 +62,16 @@ describe('lecture du MusicXML', () => {
   it('commence chaque mesure après la précédente, même incomplète', () => {
     const notes = lireNotes(partition(note('C'), note('D') + note('E')));
     expect(notes.map((n) => n.debut)).toEqual([0, 1, 2]);
+  });
+
+  it('isole un passage, en comptant la levée comme mesure zéro', () => {
+    const notes = morceau('lettre-a-elise');
+    expect(notes[0].mesure).toBe(0);
+
+    const passage = choisirPassage(notes, 2, 3);
+    expect(new Set(passage.map((n) => n.mesure))).toEqual(new Set([2, 3]));
+    expect(passage[0].debut).toBeGreaterThan(0);
+    expect(depuisLeDebut(passage)[0].debut).toBe(0);
   });
 
   it("refuse ce qui n'est pas une partition", () => {

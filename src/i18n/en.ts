@@ -94,6 +94,10 @@ export const en: typeof fr = {
     deux: 'Both hands',
     droite: 'Right hand',
     gauche: 'Left hand',
+    de: 'From bar',
+    a: 'to bar',
+    boucle: 'Loop',
+    vide: 'Nothing to play in this passage for this hand.',
     ecouter: 'Listen',
     arreter: 'Stop listening',
     consigne:
@@ -112,6 +116,7 @@ export const en: typeof fr = {
     },
   },
   rythme: {
+    accords: 'In time mode cannot judge chords yet: play at your own pace.',
     uneMain: 'In time, practise one hand at a time: pick the right or the left hand.',
     aMonRythme: 'At my pace',
     enRythme: 'In time',

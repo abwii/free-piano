@@ -15,6 +15,8 @@ import { useProgres } from '../progres/useProgres';
 import { useLangue } from '../reglages/useLangue';
 import {
   choisirMains,
+  choisirPassage,
+  depuisLeDebut,
   decouper,
   deuxMains,
   estPolyphonique,
@@ -44,15 +46,35 @@ function Jeu({ morceau }: { morceau: Morceau }) {
   const [mains, setMains] = useState<Mains>('deux');
 
   const toutes = useMemo(() => lireNotes(morceau.musicXml), [morceau]);
-  const notes = useMemo(() => choisirMains(toutes, mains), [toutes, mains]);
+  const premiere = useMemo(() => Math.min(...toutes.map((n) => n.mesure)), [toutes]);
+  const derniere = useMemo(() => Math.max(...toutes.map((n) => n.mesure)), [toutes]);
+  const mesures = Array.from({ length: derniere - premiere + 1 }, (_, i) => premiere + i);
+  const [de, setDe] = useState(premiere);
+  const [a, setA] = useState(derniere);
+  const [boucle, setBoucle] = useState(false);
+  const notes = useMemo(
+    () => choisirPassage(choisirMains(toutes, mains), de, a),
+    [toutes, mains, de, a],
+  );
   const pas = useMemo(() => decouper(notes), [notes]);
+  const recalees = useMemo(() => depuisLeDebut(notes), [notes]);
   // À 60 noires par minute, une seconde vaut une noire.
   const enTemps = useMemo(() => planifier(notes, 60), [notes]);
 
   // Le morceau n'est réussi qu'en entier, avec toutes ses mains.
+  const entier = mains === 'deux' && de === premiere && a === derniere;
   const reussir = useCallback(() => {
-    if (mains === 'deux') marquer(`morceau-${morceau.id}`);
-  }, [mains, marquer, morceau.id]);
+    if (entier) marquer(`morceau-${morceau.id}`);
+  }, [entier, marquer, morceau.id]);
+
+  // La clé remet l'exercice à zéro quand on change ce qu'on travaille.
+  const passage = `${mains}-${de}-${a}`;
+
+  const bornes = (nouveauDe: number, nouveauA: number) => {
+    arreter();
+    setDe(nouveauDe);
+    setA(nouveauA);
+  };
 
   return (
     <>
@@ -89,11 +111,42 @@ function Jeu({ morceau }: { morceau: Morceau }) {
         />
         <button
           type="button"
-          onClick={() => (enLecture ? arreter() : lire(planifier(notes, morceau.tempo)))}
+          disabled={notes.length === 0}
+          onClick={() => (enLecture ? arreter() : lire(planifier(recalees, morceau.tempo)))}
         >
           {t(enLecture ? 'morceaux.arreter' : 'morceaux.ecouter')}
         </button>
       </div>
+      {mesures.length > 1 && (
+        <div className="barre">
+          <label>
+            {t('morceaux.de')}{' '}
+            <select
+              value={de}
+              onChange={(e) => bornes(Number(e.target.value), Math.max(a, Number(e.target.value)))}
+            >
+              {mesures.map((n) => (
+                <option key={n}>{n}</option>
+              ))}
+            </select>
+          </label>
+          <label>
+            {t('morceaux.a')}{' '}
+            <select
+              value={a}
+              onChange={(e) => bornes(Math.min(de, Number(e.target.value)), Number(e.target.value))}
+            >
+              {mesures.map((n) => (
+                <option key={n}>{n}</option>
+              ))}
+            </select>
+          </label>
+          <label>
+            <input type="checkbox" checked={boucle} onChange={(e) => setBoucle(e.target.checked)} />{' '}
+            {t('morceaux.boucle')}
+          </label>
+        </div>
+      )}
       {vue === 'tombantes' && (
         <div className="barre">
           <Bascule
@@ -107,19 +160,22 @@ function Jeu({ morceau }: { morceau: Morceau }) {
         </div>
       )}
 
-      {vue === 'tombantes' && allure === 'rythme' ? (
+      {notes.length === 0 ? (
+        <p>{t('morceaux.vide')}</p>
+      ) : vue === 'tombantes' && allure === 'rythme' ? (
         // Au tempo, on ne sait juger qu'un son à la fois.
         estPolyphonique(pas) ? (
-          <p>{t('rythme.uneMain')}</p>
+          // Choisir une main n'aide que si le passage en a deux.
+          <p>{t(mains === 'deux' && deuxMains(toutes) ? 'rythme.uneMain' : 'rythme.accords')}</p>
         ) : (
-          <VueRythme key={mains} ecoute={ecoute} notes={notes} tempo={morceau.tempo} />
+          <VueRythme key={passage} ecoute={ecoute} notes={recalees} tempo={morceau.tempo} />
         )
       ) : (
         <>
           <p>{t(estPolyphonique(pas) ? 'morceaux.consigneEnsemble' : 'morceaux.consigne')}</p>
-          {/* La clé remet l'exercice à zéro quand on change de main. */}
           <ModeAttente
-            key={mains}
+            key={passage}
+            boucle={boucle}
             ecoute={ecoute}
             pas={pas}
             suspendu={enLecture}

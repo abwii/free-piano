@@ -7,6 +7,8 @@ export interface NotePartition {
   debut: number;
   duree: number;
   main: Main;
+  /** Numéro de mesure tel qu'il se lit ; 0 pour une levée. */
+  mesure: number;
 }
 
 /** Ce qu'il faut jouer à un instant donné. */
@@ -42,7 +44,11 @@ function lirePartie(partie: Element, rang: number, notes: NotePartition[]): void
   let divisions = 1;
   let debutMesure = 0;
 
-  for (const mesure of partie.querySelectorAll(':scope > measure')) {
+  const mesures = [...partie.querySelectorAll(':scope > measure')];
+  const levee = mesures[0]?.getAttribute('implicit') === 'yes';
+
+  for (const [indice, mesure] of mesures.entries()) {
+    const numero = levee ? indice : indice + 1;
     let instant = debutMesure;
     let precedent = instant;
     let finMesure = instant;
@@ -81,12 +87,22 @@ function lirePartie(partie: Element, rang: number, notes: NotePartition[]): void
           element.querySelector('tie[type="stop"]') &&
           [...notes].reverse().find((n) => n.midi === midi && n.main === main);
         if (liee) liee.duree = debut + duree - liee.debut;
-        else notes.push({ midi, debut, duree, main });
+        else notes.push({ midi, debut, duree, main, mesure: numero });
       }
       finMesure = Math.max(finMesure, instant);
     }
     debutMesure = finMesure;
   }
+}
+
+export function choisirPassage(notes: NotePartition[], de: number, a: number): NotePartition[] {
+  return notes.filter((note) => note.mesure >= de && note.mesure <= a);
+}
+
+/** Ramène le début au temps zéro, pour écouter ou jouer un passage sans attente. */
+export function depuisLeDebut(notes: NotePartition[]): NotePartition[] {
+  const origine = notes[0]?.debut ?? 0;
+  return notes.map((note) => ({ ...note, debut: note.debut - origine }));
 }
 
 export function deuxMains(notes: NotePartition[]): boolean {

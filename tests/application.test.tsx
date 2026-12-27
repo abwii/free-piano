@@ -191,6 +191,19 @@ describe('application', () => {
     expect((await screen.findByRole('alert')).textContent).toMatch(/pas pu être lu/);
   });
 
+  it('ne fait travailler que les mesures choisies', async () => {
+    afficher('/morceaux/ode-a-la-joie');
+    expect(await screen.findByText('0 notes sur 30')).toBeTruthy();
+    fireEvent.change(screen.getByLabelText('à la mesure'), { target: { value: '1' } });
+    expect(screen.getByText('0 notes sur 4')).toBeTruthy();
+
+    await activerLeMicro();
+    [64, 64, 65, 67].forEach(frapper);
+    expect(screen.getByText('Bravo, terminé avec 0 erreur.')).toBeTruthy();
+    // Un passage ne valide pas le morceau entier.
+    expect(localStorage.getItem('freepiano.progres') ?? '').not.toContain('morceau-');
+  });
+
   it('coupe le micro quand on quitte la page', async () => {
     afficher('/micro');
     await activerLeMicro();

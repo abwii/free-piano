@@ -84,7 +84,7 @@ for (const etape of LECONS.flatMap((lecon) => lecon.etapes)) {
 const auClavier = LECONS.flatMap((lecon) => lecon.etapes).flatMap((etape) => {
   if (etape.type !== 'touches') return [];
   const notes: NotePartition[] = etape.notes.flatMap((accord, debut) =>
-    [accord].flat().map((midi) => ({ midi, debut, duree: 1, main: 'droite' as const })),
+    [accord].flat().map((midi) => ({ midi, debut, duree: 1, main: 'droite' as const, mesure: 1 })),
   );
   return [[etape.id, notes] as const];
 });

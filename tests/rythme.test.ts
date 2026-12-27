@@ -3,8 +3,8 @@ import { expirer, juger, LATENCE, planifier, type Statut } from '../src/exercice
 
 const plan = planifier(
   [
-    { midi: 60, debut: 0, duree: 1, main: 'droite' },
-    { midi: 60, debut: 2, duree: 2, main: 'droite' },
+    { midi: 60, debut: 0, duree: 1, main: 'droite', mesure: 1 },
+    { midi: 60, debut: 2, duree: 2, main: 'droite', mesure: 1 },
   ],
   120,
 );

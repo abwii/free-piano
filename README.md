@@ -9,7 +9,8 @@ Ce que l'application propose :
   sol et de fa, la gamme, les dièses, les deux mains et les accords ;
 - des morceaux classés en cinq niveaux, à une ou deux mains, à suivre sur la
   partition ou avec des notes qui tombent, à son rythme ou au tempo ;
-- l'écoute de chaque morceau, et le travail d'une main à la fois ;
+- l'écoute de chaque morceau, et le travail d'une main à la fois ou d'un
+  passage en boucle ;
 - l'import de ses propres partitions MusicXML, gardées sur l'appareil ;
 - un exercice de lecture à vue sur des notes tirées au hasard ;
 - une page d'essai pour vérifier que les notes et les accords sont bien reconnus.

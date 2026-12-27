@@ -7,6 +7,8 @@ import { useNomsNotes } from '../reglages/useNomsNotes';
 import { estPolyphonique, type Pas } from '../theorie/partition';
 import { CommandeMicro } from './CommandeMicro';
 
+const PAUSE_BOUCLE = 1500;
+
 export interface VueAttente {
   position: number;
   /** Instant du pas attendu, ou celui qui suit le dernier. */
@@ -22,6 +24,8 @@ interface Props {
   /** Ignore le micro, par exemple pendant que l'appareil joue le morceau. */
   suspendu?: boolean;
   nomVisible?: boolean;
+  /** Reprend au début peu après la fin. */
+  boucle?: boolean;
   /** Ce qui montre les notes à jouer : partition, clavier ou notes qui tombent. */
   children: (vue: VueAttente) => ReactNode;
 }
@@ -33,6 +37,7 @@ export function ModeAttente({
   surReussite,
   suspendu = false,
   nomVisible = true,
+  boucle = false,
   children,
 }: Props) {
   const { t } = useTranslation();
@@ -75,6 +80,13 @@ export function ModeAttente({
   useEffect(() => {
     if (termine) surReussite?.();
   }, [termine, surReussite]);
+
+  useEffect(() => {
+    if (!boucle || !termine) return;
+    // Laisse le temps de lire le résultat.
+    const reprise = window.setTimeout(() => envoyer({ type: 'recommencer' }), PAUSE_BOUCLE);
+    return () => window.clearTimeout(reprise);
+  }, [boucle, termine]);
 
   const noms = (notes: number[]) => notes.map(nom).join(' + ');
   let retour = '';
