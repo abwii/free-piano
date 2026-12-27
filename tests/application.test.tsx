@@ -5,11 +5,16 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from '../src/App';
 import { TAILLE_BLOC } from '../src/audio/analyseur';
 import { ouvrirMicro } from '../src/audio/micro';
+import { ecrireSerie } from '../src/exercices/lecture';
 import '../src/i18n';
 import { FournisseurReglages } from '../src/reglages/FournisseurReglages';
 import { FREQUENCE_TEST, son } from './signaux';
 
 vi.mock('../src/audio/micro', () => ({ ouvrirMicro: vi.fn() }));
+// Le dessin de la partition demande un vrai navigateur.
+vi.mock('../src/composants/Partition', () => ({
+  Partition: ({ instant }: { instant: number }) => <p>curseur {instant}</p>,
+}));
 
 /** Faux micro : le test envoie lui-même le signal. */
 let envoyer: (signal: Float32Array) => void;
@@ -88,6 +93,102 @@ describe('application', () => {
     envoyer(notes[0].map((x, i) => x + notes[1][i] + notes[2][i]));
 
     expect(screen.getByText('Accord réussi !')).toBeTruthy();
+  });
+
+  it('avance dans la partition quand la bonne note est jouée', async () => {
+    afficher('/morceaux/ode-a-la-joie');
+    await screen.findByRole('heading', { name: 'Ode à la joie' });
+    await activerLeMicro();
+    const frapper = (midi: number) => {
+      envoyer(son(midi, 6 * TAILLE_BLOC));
+      envoyer(new Float32Array(6 * TAILLE_BLOC));
+    };
+
+    frapper(64);
+    frapper(64);
+    expect(screen.getByText('curseur 2')).toBeTruthy();
+
+    frapper(77);
+    expect(screen.getByText(/Entendu : Fa4. Bonne note, mais à une autre hauteur/)).toBeTruthy();
+    expect(screen.getByText('curseur 2')).toBeTruthy();
+  });
+
+  const frapper = (midi: number) => {
+    envoyer(son(midi, 6 * TAILLE_BLOC));
+    envoyer(new Float32Array(6 * TAILLE_BLOC));
+  };
+
+  it('enregistre un exercice de leçon réussi', async () => {
+    afficher('/lecons/clavier');
+    await screen.findByRole('heading', { name: 'Découvrir le clavier' });
+    fireEvent.click(screen.getByRole('button', { name: 'Suivant' }));
+    await activerLeMicro();
+    [60, 60, 60].forEach(frapper);
+
+    expect(screen.getByText('Bravo, terminé avec 0 erreur.')).toBeTruthy();
+    fireEvent.click(screen.getByRole('link', { name: 'Toutes les leçons' }));
+    expect(await screen.findByText('1 exercices sur 2')).toBeTruthy();
+    expect(localStorage.getItem('freepiano.progres')).toBe('["clavier-do-central"]');
+  });
+
+  it('écrit les notes des leçons dans la notation choisie', async () => {
+    afficher('/lecons/clavier');
+    await screen.findByText(/toujours un Do\./);
+    fireEvent.change(screen.getByLabelText('Notation'), { target: { value: 'anglaise' } });
+    expect(screen.getByText(/toujours un C\./)).toBeTruthy();
+  });
+
+  it('ne démarre le rythme que micro ouvert', async () => {
+    afficher('/morceaux/ode-a-la-joie');
+    await screen.findByRole('heading', { name: 'Ode à la joie' });
+    fireEvent.click(screen.getByRole('button', { name: 'Notes qui tombent' }));
+    fireEvent.click(screen.getByRole('button', { name: 'En rythme' }));
+    const demarrer = () => screen.getByRole<HTMLButtonElement>('button', { name: 'Démarrer' });
+    expect(demarrer().disabled).toBe(true);
+
+    await activerLeMicro();
+    expect(demarrer().disabled).toBe(false);
+    fireEvent.click(demarrer());
+    expect(screen.getByRole('button', { name: 'Arrêter' })).toBeTruthy();
+  });
+
+  it('classe les morceaux par niveau et ouvre celui choisi', async () => {
+    afficher('/morceaux');
+    expect(await screen.findByRole('heading', { name: 'Niveau 5' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('link', { name: 'La lanterne' }));
+    expect(await screen.findByRole('heading', { name: 'La lanterne' })).toBeTruthy();
+    expect(screen.getByLabelText('Mains')).toBeTruthy();
+  });
+
+  it('ne juge au tempo qu’une main à la fois', async () => {
+    afficher('/morceaux/menuet-en-sol');
+    await screen.findByLabelText('Mains');
+    fireEvent.click(screen.getByRole('button', { name: 'Notes qui tombent' }));
+    fireEvent.click(screen.getByRole('button', { name: 'En rythme' }));
+    expect(screen.getByText(/travaille une main à la fois/)).toBeTruthy();
+
+    fireEvent.change(screen.getByLabelText('Mains'), { target: { value: 'droite' } });
+    expect(screen.getByRole('button', { name: 'Démarrer' })).toBeTruthy();
+  });
+
+  it('importe une partition et la garde', async () => {
+    afficher('/morceaux');
+    const champ = await screen.findByLabelText<HTMLInputElement>('Importer une partition');
+    const xml = ecrireSerie([60, 62, 64, 65, 67, 65, 64, 62], 'sol');
+    fireEvent.change(champ, { target: { files: [new File([xml], 'essai.musicxml')] } });
+
+    expect(await screen.findByRole('link', { name: 'essai' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Supprimer' }));
+    expect(screen.queryByRole('link', { name: 'essai' })).toBeNull();
+  });
+
+  it('refuse un fichier qui n’est pas une partition', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    afficher('/morceaux');
+    const champ = await screen.findByLabelText('Importer une partition');
+    fireEvent.change(champ, { target: { files: [new File(['bonjour'], 'notes.xml')] } });
+
+    expect((await screen.findByRole('alert')).textContent).toMatch(/pas pu être lu/);
   });
 
   it('coupe le micro quand on quitte la page', async () => {

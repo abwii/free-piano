@@ -1,8 +1,16 @@
+import { lazy, Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NavLink, Route, Routes } from 'react-router';
 import { BarreReglages } from './composants/BarreReglages';
 import { Accueil } from './pages/Accueil';
 import { EssaiMicro } from './pages/EssaiMicro';
+
+// Chargée à la demande : l'affichage des partitions est volumineux.
+const PageLecons = lazy(() => import('./pages/PageLecons'));
+const PageLecon = lazy(() => import('./pages/PageLecon'));
+const PageMorceaux = lazy(() => import('./pages/PageMorceaux'));
+const PageMorceau = lazy(() => import('./pages/PageMorceau'));
+const PageLecture = lazy(() => import('./pages/PageLecture'));
 
 export function App() {
   const { t } = useTranslation();
@@ -15,16 +23,26 @@ export function App() {
           <NavLink to="/" end>
             {t('navigation.accueil')}
           </NavLink>
+          <NavLink to="/lecons">{t('navigation.lecons')}</NavLink>
+          <NavLink to="/morceaux">{t('navigation.morceaux')}</NavLink>
+          <NavLink to="/lecture">{t('navigation.lecture')}</NavLink>
           <NavLink to="/micro">{t('navigation.micro')}</NavLink>
         </nav>
         <BarreReglages />
       </header>
 
-      <Routes>
-        <Route path="/" element={<Accueil />} />
-        <Route path="/micro" element={<EssaiMicro />} />
-        <Route path="*" element={<Accueil />} />
-      </Routes>
+      <Suspense fallback={<p>{t('chargement')}</p>}>
+        <Routes>
+          <Route path="/" element={<Accueil />} />
+          <Route path="/lecons" element={<PageLecons />} />
+          <Route path="/lecons/:id" element={<PageLecon />} />
+          <Route path="/morceaux" element={<PageMorceaux />} />
+          <Route path="/morceaux/:id" element={<PageMorceau />} />
+          <Route path="/lecture" element={<PageLecture />} />
+          <Route path="/micro" element={<EssaiMicro />} />
+          <Route path="*" element={<Accueil />} />
+        </Routes>
+      </Suspense>
     </main>
   );
 }

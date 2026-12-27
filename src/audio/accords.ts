@@ -54,7 +54,14 @@ export function extrairePics(signal: Float32Array, frequenceEchantillonnage: num
  * Limite : une note située à l'octave au-dessus d'une note attendue se confond
  * avec ses harmoniques et passe inaperçue.
  */
-export function analyserAccord(pics: Pic[], attendues: number[], la = LA_REFERENCE): AnalyseAccord {
+export function analyserAccord(
+  pics: Pic[],
+  attendues: number[],
+  la = LA_REFERENCE,
+  /** Notes qui ont le droit de sonner en plus, sans être exigées. */
+  tolerees: number[] = [],
+): AnalyseAccord {
+  const admises = [...attendues, ...tolerees];
   const maximum = Math.max(0, ...pics.map((pic) => pic.amplitude));
   const contient = (frequence: number) =>
     pics.some((p) => p.amplitude >= 0.12 * maximum && ecartEnCents(p.frequence, frequence) < 40);
@@ -69,7 +76,7 @@ export function analyserAccord(pics: Pic[], attendues: number[], la = LA_REFEREN
   const inexpliques = pics.filter(
     (pic) =>
       pic.amplitude >= 0.25 * maximum &&
-      !attendues.some((midi) => estHarmonique(pic.frequence, midiVersFrequence(midi, la))),
+      !admises.some((midi) => estHarmonique(pic.frequence, midiVersFrequence(midi, la))),
   );
   const fondamentales = inexpliques.filter(
     (pic, i) =>

@@ -4,6 +4,8 @@ import type { Trame } from './suiviNotes';
 export const TAILLE_BLOC = 2048;
 const FENETRE_NOTE = 4096;
 const FENETRE_ACCORD = 8192;
+/** Assez court pour saisir la brève coupure entre deux frappes. */
+const TAILLE_TRANCHE = 1024;
 
 /** Conserve les derniers échantillons reçus et les découpe en fenêtres d'analyse. */
 export class Analyseur {
@@ -15,13 +17,22 @@ export class Analyseur {
     this.tampon.copyWithin(0, bloc.length);
     this.tampon.set(bloc, this.tampon.length - bloc.length);
 
+    const tranches: number[] = [];
+    for (let debut = 0; debut < bloc.length; debut += TAILLE_TRANCHE) {
+      tranches.push(volumeEfficace(bloc.subarray(debut, debut + TAILLE_TRANCHE)));
+    }
+
     return {
       niveau: volumeEfficace(bloc),
-      hauteur: detecterHauteur(
-        this.tampon.subarray(FENETRE_ACCORD - FENETRE_NOTE),
-        this.frequenceEchantillonnage,
-      ),
+      niveauMin: Math.min(...tranches),
+      niveauFin: tranches[tranches.length - 1],
+      hauteur: detecterHauteur(this.fenetreNote, this.frequenceEchantillonnage),
     };
+  }
+
+  /** Fenêtre utilisée pour reconnaître une note, et repérer une frappe. */
+  get fenetreNote(): Float32Array {
+    return this.tampon.subarray(FENETRE_ACCORD - FENETRE_NOTE);
   }
 
   /** Fenêtre longue, nécessaire pour séparer les notes d'un accord. */

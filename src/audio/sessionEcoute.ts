@@ -1,4 +1,5 @@
 import { Analyseur, seuilDeSilence } from './analyseur';
+import { DetecteurAttaque } from './attaque';
 import type { Hauteur } from './detecteurHauteur';
 import { SuiviNotes, type EvenementNote } from './suiviNotes';
 
@@ -12,6 +13,8 @@ export interface Mesure {
   audible: boolean;
   hauteur: Hauteur | null;
   evenements: EvenementNote[];
+  /** Vrai quand une touche vient d'être frappée. */
+  attaque: boolean;
   fenetreAccord: Float32Array;
   /** Fréquence de référence utilisée pour nommer les notes. */
   la: number;
@@ -21,6 +24,7 @@ export interface Mesure {
 export class SessionEcoute {
   private readonly analyseur: Analyseur;
   private readonly suivi = new SuiviNotes();
+  private readonly attaques = new DetecteurAttaque();
   private readonly niveauxAmbiants: number[] = [];
 
   constructor(private readonly frequenceEchantillonnage: number) {
@@ -30,6 +34,8 @@ export class SessionEcoute {
   /** Renvoie null tant que le bruit ambiant est en cours de mesure. */
   traiter(bloc: Float32Array): Mesure | null {
     const trame = this.analyseur.ajouter(bloc);
+    const fort = trame.niveau >= this.suivi.seuilSilence;
+    const attaque = this.attaques.traiter(this.analyseur.fenetreNote, fort);
 
     if (this.niveauxAmbiants.length < BLOCS_DE_CALIBRAGE) {
       this.niveauxAmbiants.push(trame.niveau);
@@ -47,6 +53,7 @@ export class SessionEcoute {
       audible,
       hauteur: audible ? trame.hauteur : null,
       evenements: this.suivi.traiter(trame),
+      attaque,
       fenetreAccord: this.analyseur.fenetreAccord,
       la: this.suivi.la,
     };

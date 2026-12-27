@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ouvrirMicro, type Micro } from '../audio/micro';
 import { SessionEcoute, type Mesure } from '../audio/sessionEcoute';
+import { useEcranAllume } from './useEcranAllume';
 
 export type EtatEcoute = 'arrete' | 'ouverture' | 'calibrage' | 'pret' | 'refuse' | 'indisponible';
 
@@ -79,6 +80,8 @@ export function useEcoute(): Ecoute {
       abonnes.current.delete(abonne);
     };
   }, []);
+
+  useEcranAllume(etat === 'calibrage' || etat === 'pret');
 
   // Coupe le micro quand on quitte la page.
   useEffect(() => fermer, [fermer]);

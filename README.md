@@ -3,8 +3,23 @@
 Application libre et gratuite pour apprendre le piano et lire des partitions,
 en écoutant l'instrument au micro. Interface en français et en anglais.
 
-Le projet démarre : les leçons ne sont pas encore là. La page « Essai du micro »
-sert à vérifier que les notes et les accords d'un clavier sont bien reconnus.
+Ce que l'application propose :
+
+- des leçons sur trois niveaux : le clavier, les doigts, la lecture en clés de
+  sol et de fa, la gamme, les dièses, les deux mains et les accords ;
+- des morceaux classés en cinq niveaux, à une ou deux mains, à suivre sur la
+  partition ou avec des notes qui tombent, à son rythme ou au tempo ;
+- l'écoute de chaque morceau, et le travail d'une main à la fois ;
+- l'import de ses propres partitions MusicXML, gardées sur l'appareil ;
+- un exercice de lecture à vue sur des notes tirées au hasard ;
+- une page d'essai pour vérifier que les notes et les accords sont bien reconnus.
+
+## Essayer en ligne
+
+<https://abwii.github.io/free-piano/>
+
+La version en ligne suit la branche `main` : elle est mise à jour à chaque envoi,
+une fois les vérifications passées.
 
 ## Démarrer
 
@@ -33,6 +48,8 @@ en HTTPS.
 
 | Dossier           | Contenu                                   |
 | ----------------- | ----------------------------------------- |
+| `src/contenu/`    | Leçons et morceaux (MusicXML)             |
+| `src/progres/`    | Exercices réussis                         |
 | `src/theorie/`    | Notes, fréquences, notations              |
 | `src/audio/`      | Micro, détection des notes et des accords |
 | `src/exercices/`  | Règles des exercices                      |
@@ -50,11 +67,34 @@ La théorie, l'audio et les exercices ne dépendent pas de React.
 Ajoute la clé dans `src/i18n/fr.ts` puis dans `src/i18n/en.ts` : la compilation
 échoue si les deux ne concordent pas.
 
+## Ajouter un morceau
+
+Les partitions fournies sont écrites en quelques lignes dans
+`outils/partitions.mjs`, qui vérifie la durée de chaque mesure. Après une
+modification :
+
+```sh
+node outils/partitions.mjs
+```
+
+Déclare ensuite le morceau dans `src/contenu/morceaux.ts`. Le test
+`tests/reconnaissance.test.ts` le joue sur un synthétiseur simulé et vérifie
+qu'il est reconnu. N'ajoute que des œuvres du domaine public ou des compositions
+originales.
+
 ## Limites connues
 
+- L'écran reste allumé pendant l'écoute, sauf si le navigateur le refuse
+  (économie d'énergie, par exemple).
+- Avec deux mains ou des accords, relâche les touches entre deux frappes : une
+  note qui traîne est prise pour une fausse note. Le bouton « Passer » permet
+  d'avancer quand une note n'est pas reconnue.
+- Le mode en rythme ne juge qu'un son à la fois, donc une seule main.
 - La vérification d'un accord suppose qu'on sait lequel est attendu.
 - Une note à l'octave au-dessus d'une note attendue n'est pas repérée.
 - Les accords sous le Do2 (notation française) sont peu fiables.
+- Dans une partition importée, les reprises ne sont pas rejouées et les notes
+  d'ornement sont ignorées.
 
 ## Licence
 

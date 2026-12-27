@@ -127,3 +127,142 @@ a[aria-current='page'] {
   color: inherit;
   font-weight: 700;
 }
+
+/* La partition reste sur fond blanc, comme sur le papier. */
+.partition {
+  overflow-x: auto;
+  padding: 0.5rem;
+  border-radius: 0.5rem;
+  background: #fff;
+  color: #000;
+}
+
+progress {
+  width: 100%;
+  margin-top: 1rem;
+  accent-color: var(--juste);
+}
+
+.consigne {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-height: 3.5rem;
+  /* Reste en vue quand la page défile avec le curseur. */
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--fond);
+}
+
+.clavier {
+  display: block;
+  width: 100%;
+  max-height: 14rem;
+}
+
+.touche rect {
+  stroke: #555;
+}
+
+.touche.blanche rect {
+  fill: #fff;
+}
+
+.touche.noire rect {
+  fill: #1d1e22;
+}
+
+.touche.marquee rect {
+  fill: #b9ccf5;
+}
+
+.touche.attendue rect {
+  fill: #7fdca6;
+}
+
+.touche text {
+  fill: #1d1e22;
+  font-size: 13px;
+  text-anchor: middle;
+}
+
+.touche text.doigt {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.tombantes {
+  margin: 0 auto;
+}
+
+.tombantes svg {
+  display: block;
+  width: 100%;
+}
+
+/* Le clavier et les notes partagent la même largeur, pour rester alignés. */
+.tombantes .clavier {
+  max-height: none;
+}
+
+.tombantes > svg:first-child {
+  overflow: hidden;
+  border-bottom: 3px solid var(--accent);
+  background: light-dark(#eeeee9, #202127);
+}
+
+.chute.attendue rect {
+  fill: var(--accent);
+}
+
+.chute.reussie rect {
+  fill: var(--juste);
+}
+
+.chute.manquee rect {
+  fill: #c2554d;
+}
+
+.chute text {
+  fill: var(--fond);
+  font-size: 13px;
+  font-weight: 700;
+  text-anchor: middle;
+}
+
+.glisse {
+  transition: transform 0.2s ease-out;
+}
+
+.lecons li {
+  margin-bottom: 1rem;
+}
+
+.lecons a {
+  display: block;
+  font-size: 1.15rem;
+}
+
+.etapes {
+  margin-top: 2rem;
+}
+
+.chute.gauche.attendue rect {
+  fill: #d9a441;
+}
+
+.liste li {
+  margin-bottom: 0.9rem;
+}
+
+.liste a {
+  display: block;
+  font-size: 1.15rem;
+}
+
+.fichier input {
+  display: block;
+  margin-top: 0.4rem;
+  max-width: 100%;
+}
