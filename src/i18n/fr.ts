@@ -2,6 +2,7 @@ export const fr = {
   titrePage: 'FreePiano : apprendre le piano',
   chargement: 'Chargement…',
   navigation: {
+    importer: 'Importer',
     lecture: 'Lecture',
     accueil: 'Accueil',
     lecons: 'Leçons',
@@ -104,12 +105,58 @@ export const fr = {
     vuePartition: 'Partition',
     vueTombantes: 'Notes qui tombent',
     importes: 'Mes partitions',
-    importer: 'Importer une partition',
-    aide: 'Fichiers MusicXML (.musicxml, .xml ou .mxl), par exemple exportés de MuseScore. Ils restent sur cet appareil.',
+    ajouter: 'Ajouter ma musique',
+    aide: 'MusicXML, MIDI ou PDF de MuseScore. Les partitions restent sur cet appareil.',
     supprimer: 'Supprimer',
+  },
+  importer: {
+    titre: 'Ajouter ma musique',
+    accroche:
+      'Dépose un fichier : il devient une partition à jouer ici, que tu peux aussi retélécharger en MusicXML ou en MIDI. La conversion se fait sur ton appareil, rien n’est envoyé.',
+    choisir: 'Glisse un fichier ici, ou choisis-le :',
+    formats:
+      'MusicXML (.musicxml, .xml, .mxl ou .zip), MIDI (.mid, .midi) ou PDF exporté par MuseScore.',
+    enCours: 'Conversion en cours…',
+    ajoute: '« {{titre}} » est dans tes partitions.',
+    ouvrir: 'Jouer ce morceau',
+    telecharger: 'Télécharger :',
+    aVerifier_one: 'Mesure à vérifier, son rythme est douteux : {{mesures}}.',
+    aVerifier_other: '{{count}} mesures à vérifier, leur rythme est douteux : {{mesures}}.',
+    limites: {
+      midi: 'Un fichier MIDI ne contient pas de partition : le rythme est arrondi à la double croche, et les mains sont devinées.',
+      pdf: 'Compare avec ton PDF : les doigtés, nuances, reprises et points de staccato ne sont pas repris.',
+    },
     erreur: {
       illisible: "Ce fichier n'a pas pu être lu comme une partition.",
+      pdf: "Ce PDF n'a pas pu être lu. Seuls les PDF exportés par MuseScore le sont : un scan, une photo ou un autre logiciel ne conviennent pas.",
+      midi: "Ce fichier MIDI n'a pas pu être lu.",
       plein: 'Plus assez de place sur cet appareil : supprime une partition.',
+    },
+    tuto: {
+      titre: 'Où trouver le bon fichier ?',
+      intro: 'Du meilleur au moins précis : MusicXML, puis PDF de MuseScore, puis MIDI.',
+      musescore: {
+        titre: 'Depuis MuseScore (le plus fidèle)',
+        texte:
+          'MuseScore Studio est gratuit et libre. Ouvre ta partition, choisis Fichier, puis Exporter, et le format MusicXML. Il sait aussi ouvrir les fichiers .mscz.',
+      },
+      midi: {
+        titre: "J'ai un fichier MIDI",
+        texte:
+          'Dépose-le tel quel. Si la partition obtenue est difficile à lire, ouvre le MIDI dans MuseScore, corrige le rythme ou les mains, puis exporte en MusicXML.',
+      },
+      pdf: {
+        titre: "J'ai un PDF",
+        texte:
+          "Essaie de le déposer : un PDF créé avec MuseScore se lit directement. S'il vient d'un scan ou d'une photo, passe-le d'abord dans Audiveris (gratuit et libre), qui produit un fichier MusicXML à corriger dans MuseScore.",
+      },
+      autres: {
+        titre: "J'ai seulement une vidéo ou un enregistrement",
+        texte:
+          "L'application ne transcrit pas le son ni les vidéos. Cherche plutôt le MIDI ou la partition du morceau, souvent proposés par la personne qui a fait l'arrangement.",
+      },
+      droits:
+        "Importe des fichiers que tu as le droit d'utiliser. Ils restent sur cet appareil : pour un autre appareil, refais l'import.",
     },
   },
   rythme: {

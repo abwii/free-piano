@@ -11,7 +11,8 @@ Ce que l'application propose :
   partition ou avec des notes qui tombent, à son rythme ou au tempo ;
 - l'écoute de chaque morceau, et le travail d'une main à la fois ou d'un
   passage en boucle ;
-- l'import de ses propres partitions MusicXML, gardées sur l'appareil ;
+- l'import de sa musique en MusicXML, MIDI ou PDF exporté par MuseScore,
+  convertie et gardée sur l'appareil, et son export en MusicXML ou MIDI ;
 - un exercice de lecture à vue sur des notes tirées au hasard ;
 - une page d'essai pour vérifier que les notes et les accords sont bien reconnus.
 
@@ -57,6 +58,7 @@ en HTTPS.
 | Dossier           | Contenu                                   |
 | ----------------- | ----------------------------------------- |
 | `src/contenu/`    | Leçons et morceaux (MusicXML)             |
+| `src/conversion/` | Lecture des MIDI et des PDF               |
 | `src/progres/`    | Exercices réussis                         |
 | `src/theorie/`    | Notes, fréquences, notations              |
 | `src/audio/`      | Micro, détection des notes et des accords |
@@ -103,6 +105,10 @@ originales.
 - Les accords sous le Do2 (notation française) sont peu fiables.
 - Dans une partition importée, les reprises ne sont pas rejouées et les notes
   d'ornement sont ignorées.
+- Seuls les PDF exportés par MuseScore sont lus, pas les scans. Les triolets,
+  les doubles voix et les triples croches sont signalés comme mesures à vérifier.
+- Un MIDI ne contient pas de partition : le rythme est arrondi à la double
+  croche et la répartition entre les mains est devinée.
 
 ## Licence
 

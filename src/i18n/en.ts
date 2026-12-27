@@ -5,6 +5,7 @@ export const en: typeof fr = {
   titrePage: 'FreePiano: learn the piano',
   chargement: 'Loading…',
   navigation: {
+    importer: 'Import',
     lecture: 'Sight reading',
     accueil: 'Home',
     lecons: 'Lessons',
@@ -107,12 +108,58 @@ export const en: typeof fr = {
     vuePartition: 'Score',
     vueTombantes: 'Falling notes',
     importes: 'My scores',
-    importer: 'Import a score',
-    aide: 'MusicXML files (.musicxml, .xml or .mxl), exported from MuseScore for instance. They stay on this device.',
+    ajouter: 'Add my music',
+    aide: 'MusicXML, MIDI or MuseScore PDF. Scores stay on this device.',
     supprimer: 'Delete',
+  },
+  importer: {
+    titre: 'Add my music',
+    accroche:
+      'Drop a file: it becomes a score you can play here, and download again as MusicXML or MIDI. Conversion happens on your device, nothing is sent.',
+    choisir: 'Drop a file here, or pick one:',
+    formats:
+      'MusicXML (.musicxml, .xml, .mxl or .zip), MIDI (.mid, .midi) or a PDF exported by MuseScore.',
+    enCours: 'Converting…',
+    ajoute: '“{{titre}}” is in your scores.',
+    ouvrir: 'Play this piece',
+    telecharger: 'Download:',
+    aVerifier_one: 'Check this bar, its rhythm is doubtful: {{mesures}}.',
+    aVerifier_other: 'Check {{count}} bars, their rhythm is doubtful: {{mesures}}.',
+    limites: {
+      midi: 'A MIDI file holds no score: rhythm is rounded to sixteenth notes, and hands are guessed.',
+      pdf: 'Compare with your PDF: fingerings, dynamics, repeats and staccato dots are not kept.',
+    },
     erreur: {
       illisible: 'This file could not be read as a score.',
-      plein: 'Not enough space left on this device: delete a score.',
+      pdf: 'This PDF could not be read. Only PDFs exported by MuseScore can: scans, photos and other software will not work.',
+      midi: 'This MIDI file could not be read.',
+      plein: 'Not enough space on this device: delete a score.',
+    },
+    tuto: {
+      titre: 'Where to get the right file?',
+      intro: 'From most to least accurate: MusicXML, then a MuseScore PDF, then MIDI.',
+      musescore: {
+        titre: 'From MuseScore (most accurate)',
+        texte:
+          'MuseScore Studio is free and open source. Open your score, choose File, then Export, and the MusicXML format. It also opens .mscz files.',
+      },
+      midi: {
+        titre: 'I have a MIDI file',
+        texte:
+          'Drop it as it is. If the resulting score is hard to read, open the MIDI file in MuseScore, fix the rhythm or the hands, then export to MusicXML.',
+      },
+      pdf: {
+        titre: 'I have a PDF',
+        texte:
+          'Try dropping it: a PDF made with MuseScore is read directly. If it is a scan or a photo, run it through Audiveris first (free and open source), which produces a MusicXML file to fix in MuseScore.',
+      },
+      autres: {
+        titre: 'I only have a video or a recording',
+        texte:
+          'The app does not transcribe sound or video. Look for the MIDI file or the score of the piece, often offered by whoever arranged it.',
+      },
+      droits:
+        'Import files you are allowed to use. They stay on this device: import them again on another one.',
     },
   },
   rythme: {

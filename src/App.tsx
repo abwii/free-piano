@@ -10,6 +10,7 @@ const PageLecons = lazy(() => import('./pages/PageLecons'));
 const PageLecon = lazy(() => import('./pages/PageLecon'));
 const PageMorceaux = lazy(() => import('./pages/PageMorceaux'));
 const PageMorceau = lazy(() => import('./pages/PageMorceau'));
+const PageImporter = lazy(() => import('./pages/PageImporter'));
 const PageLecture = lazy(() => import('./pages/PageLecture'));
 
 export function App() {
@@ -26,6 +27,7 @@ export function App() {
           <NavLink to="/lecons">{t('navigation.lecons')}</NavLink>
           <NavLink to="/morceaux">{t('navigation.morceaux')}</NavLink>
           <NavLink to="/lecture">{t('navigation.lecture')}</NavLink>
+          <NavLink to="/importer">{t('navigation.importer')}</NavLink>
           <NavLink to="/micro">{t('navigation.micro')}</NavLink>
         </nav>
         <BarreReglages />
@@ -38,6 +40,7 @@ export function App() {
           <Route path="/lecons/:id" element={<PageLecon />} />
           <Route path="/morceaux" element={<PageMorceaux />} />
           <Route path="/morceaux/:id" element={<PageMorceau />} />
+          <Route path="/importer" element={<PageImporter />} />
           <Route path="/lecture" element={<PageLecture />} />
           <Route path="/micro" element={<EssaiMicro />} />
           <Route path="*" element={<Accueil />} />

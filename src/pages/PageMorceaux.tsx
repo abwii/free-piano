@@ -1,8 +1,7 @@
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { MORCEAUX, type Morceau } from '../contenu/morceaux';
-import { useImports, type ErreurImport } from '../progres/useImports';
+import { useImports } from '../progres/useImports';
 import { useProgres } from '../progres/useProgres';
 import { useLangue } from '../reglages/useLangue';
 
@@ -10,8 +9,7 @@ const NIVEAUX = [1, 2, 3, 4, 5] as const;
 
 export default function PageMorceaux() {
   const { t } = useTranslation();
-  const { imports, ajouter, supprimer } = useImports();
-  const [erreur, setErreur] = useState<ErreurImport | null>(null);
+  const { imports, supprimer } = useImports();
 
   return (
     <>
@@ -27,24 +25,11 @@ export default function PageMorceaux() {
       <section>
         <h3>{t('morceaux.importes')}</h3>
         <Liste morceaux={imports} supprimer={supprimer} />
-        <label className="fichier">
-          {t('morceaux.importer')}
-          <input
-            type="file"
-            accept=".musicxml,.xml,.mxl"
-            onChange={(e) => {
-              const champ = e.target;
-              const fichier = champ.files?.[0];
-              if (!fichier) return;
-              void ajouter(fichier).then((resultat) => {
-                setErreur(resultat);
-                // Permet de choisir de nouveau le même fichier.
-                champ.value = '';
-              });
-            }}
-          />
-        </label>
-        {erreur && <p role="alert">{t(`morceaux.erreur.${erreur}`)}</p>}
+        <p>
+          <Link className="bouton" to="/importer">
+            {t('morceaux.ajouter')}
+          </Link>
+        </p>
         <p className="discret">{t('morceaux.aide')}</p>
       </section>
     </>

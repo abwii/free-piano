@@ -172,11 +172,14 @@ describe('application', () => {
   });
 
   it('importe une partition et la garde', async () => {
-    afficher('/morceaux');
-    const champ = await screen.findByLabelText<HTMLInputElement>('Importer une partition');
+    afficher('/importer');
+    const champ = await screen.findByLabelText<HTMLInputElement>(/Glisse un fichier/);
     const xml = ecrireSerie([60, 62, 64, 65, 67, 65, 64, 62], 'sol');
     fireEvent.change(champ, { target: { files: [new File([xml], 'essai.musicxml')] } });
 
+    expect(await screen.findByText(/« essai » est dans tes partitions/)).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'MIDI' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('link', { name: 'Morceaux' }));
     expect(await screen.findByRole('link', { name: 'essai' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Supprimer' }));
     expect(screen.queryByRole('link', { name: 'essai' })).toBeNull();
@@ -184,11 +187,11 @@ describe('application', () => {
 
   it('refuse un fichier qui n’est pas une partition', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
-    afficher('/morceaux');
-    const champ = await screen.findByLabelText('Importer une partition');
+    afficher('/importer');
+    const champ = await screen.findByLabelText(/Glisse un fichier/);
     fireEvent.change(champ, { target: { files: [new File(['bonjour'], 'notes.xml')] } });
 
-    expect((await screen.findByRole('alert')).textContent).toMatch(/pas pu être lu/);
+    expect(await screen.findByText(/pas pu être lu/)).toBeTruthy();
   });
 
   it('ne fait travailler que les mesures choisies', async () => {

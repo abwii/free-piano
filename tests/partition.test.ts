@@ -96,7 +96,21 @@ describe('import', () => {
     const octets = await archive.generateAsync({ type: 'uint8array' });
 
     const importe = await importerPartition(new File([octets.slice()], 'air.mxl'));
-    expect(importe).toMatchObject({ titre: { fr: 'Mon air' }, niveau: null, musicXml: xml });
+    expect(importe.source).toBe('musicxml');
+    expect(importe.morceau).toMatchObject({
+      titre: { fr: 'Mon air' },
+      niveau: null,
+      musicXml: xml,
+    });
+  });
+
+  it('ouvre une archive sans sommaire', async () => {
+    const archive = new JSZip();
+    archive.file('air.xml', partition(note('C')));
+    const octets = await archive.generateAsync({ type: 'uint8array' });
+
+    const { morceau } = await importerPartition(new File([octets.slice()], 'air.zip'));
+    expect(morceau.titre.fr).toBe('air');
   });
 });
 

@@ -1,5 +1,10 @@
 import { useCallback, useState } from 'react';
-import { importerPartition } from '../contenu/importer';
+import {
+  importerPartition,
+  ImportRefuse,
+  type Import,
+  type RaisonRefus,
+} from '../contenu/importer';
 import type { Morceau } from '../contenu/morceaux';
 
 const CLE = 'freepiano.partitions';
@@ -13,28 +18,29 @@ function lire(): Morceau[] {
   }
 }
 
-export type ErreurImport = 'illisible' | 'plein';
+export type ErreurImport = RaisonRefus | 'plein';
+export type Ajout = Import | { erreur: ErreurImport };
 
 /** Les partitions ajoutées par l'utilisateur, gardées sur son appareil. */
 export function useImports() {
   const [imports, setImports] = useState(lire);
 
-  const ajouter = useCallback(async (fichier: File): Promise<ErreurImport | null> => {
-    let morceau: Morceau;
+  const ajouter = useCallback(async (fichier: File): Promise<Ajout> => {
+    let lu: Import;
     try {
-      morceau = await importerPartition(fichier);
+      lu = await importerPartition(fichier);
     } catch (erreur) {
       console.error(erreur);
-      return 'illisible';
+      return { erreur: erreur instanceof ImportRefuse ? erreur.raison : 'illisible' };
     }
-    const suite = [...lire(), morceau];
+    const suite = [...lire(), lu.morceau];
     try {
       localStorage.setItem(CLE, JSON.stringify(suite));
     } catch {
-      return 'plein';
+      return { erreur: 'plein' };
     }
     setImports(suite);
-    return null;
+    return lu;
   }, []);
 
   const supprimer = useCallback((id: string) => {

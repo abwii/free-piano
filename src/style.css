@@ -266,3 +266,22 @@ progress {
   margin-top: 0.4rem;
   max-width: 100%;
 }
+
+.depot {
+  border: 2px dashed #888;
+  border-radius: 8px;
+  padding: 1.5rem 1rem;
+  text-align: center;
+}
+
+.depot.survole {
+  border-color: currentcolor;
+}
+
+details {
+  margin: 0.5rem 0;
+}
+
+summary {
+  cursor: pointer;
+}

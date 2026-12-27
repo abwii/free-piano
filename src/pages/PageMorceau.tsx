@@ -5,6 +5,7 @@ import { Bascule } from '../composants/Bascule';
 import { ModeAttente, type VueAttente } from '../composants/ModeAttente';
 import { NotesQuiTombent } from '../composants/NotesQuiTombent';
 import { Partition } from '../composants/Partition';
+import { Telechargements } from '../composants/Telechargements';
 import { VueRythme } from '../composants/VueRythme';
 import { MORCEAUX, type Morceau } from '../contenu/morceaux';
 import { useEcoute } from '../ecoute/useEcoute';
@@ -195,6 +196,7 @@ function Jeu({ morceau }: { morceau: Morceau }) {
           </ModeAttente>
         </>
       )}
+      <Telechargements morceau={morceau} />
     </>
   );
 }
