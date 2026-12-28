@@ -1,4 +1,4 @@
-import { analyserAccord, extrairePics } from '../audio/accords';
+import { analyserAccord, picsJoues } from '../audio/accords';
 import type { Mesure } from '../audio/sessionEcoute';
 import type { Pas } from '../theorie/partition';
 
@@ -27,8 +27,9 @@ export class JugeAccord {
     this.age++;
     if (this.age < DELAI || !mesure.audible) return null;
 
-    const pics = extrairePics(mesure.fenetreAccord, mesure.frequenceEchantillonnage);
-    const analyse = analyserAccord(pics, pas.notes, mesure.la, pas.tenues);
+    const { fenetreAccord, frequenceEchantillonnage, la, profil } = mesure;
+    const pics = picsJoues(fenetreAccord, frequenceEchantillonnage, profil);
+    const analyse = analyserAccord(pics, pas.notes, la, pas.tenues, profil.fondamentaleFaible);
     this.reussites = analyse.reussi ? this.reussites + 1 : 0;
 
     if (this.reussites >= REUSSITES) {

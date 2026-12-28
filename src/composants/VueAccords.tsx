@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { analyserAccord, extrairePics } from '../audio/accords';
+import { analyserAccord, picsJoues } from '../audio/accords';
 import type { Ecoute } from '../ecoute/useEcoute';
 import { ACCORDS } from '../exercices/accords';
 import { useNomsNotes } from '../reglages/useNomsNotes';
@@ -28,8 +28,9 @@ export function VueAccords({ ecoute, active }: { ecoute: Ecoute; active: boolean
     if (!active) return;
     return abonner((mesure) => {
       if (!mesure.audible) return;
-      const pics = extrairePics(mesure.fenetreAccord, mesure.frequenceEchantillonnage);
-      const analyse = analyserAccord(pics, accord.notes, mesure.la);
+      const { fenetreAccord, frequenceEchantillonnage, la, profil } = mesure;
+      const pics = picsJoues(fenetreAccord, frequenceEchantillonnage, profil);
+      const analyse = analyserAccord(pics, accord.notes, la, [], profil.fondamentaleFaible);
       setResultat((precedent) => ({
         presentes: analyse.presentes,
         enTrop: analyse.enTrop,

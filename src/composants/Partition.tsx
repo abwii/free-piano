@@ -80,12 +80,11 @@ export function Partition({ musicXml, instant, termine }: Props) {
       return;
     }
     cursor.show();
-    cursor.reset();
     // Les temps de la bibliothèque sont comptés en rondes.
-    while (
-      !cursor.iterator.EndReached &&
-      cursor.iterator.currentTimeStamp.RealValue * 4 < instant - 0.001
-    ) {
+    const position = () => cursor.iterator.currentTimeStamp.RealValue * 4;
+    // Repartir du début seulement pour revenir en arrière : chaque pas fait défiler la page.
+    if (cursor.iterator.EndReached || position() > instant + 0.001) cursor.reset();
+    while (!cursor.iterator.EndReached && position() < instant - 0.001) {
       cursor.next();
     }
   }, [affichage, instant, termine, mise]);

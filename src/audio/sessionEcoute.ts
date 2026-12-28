@@ -1,6 +1,7 @@
 import { Analyseur, seuilDeSilence } from './analyseur';
 import { DetecteurAttaque } from './attaque';
 import type { Hauteur } from './detecteurHauteur';
+import { PROFIL_NEUTRE, type ProfilSonore } from './profil';
 import { SuiviNotes, type EvenementNote } from './suiviNotes';
 
 const BLOCS_DE_CALIBRAGE = 24; // environ une seconde
@@ -18,6 +19,7 @@ export interface Mesure {
   fenetreAccord: Float32Array;
   /** Fréquence de référence utilisée pour nommer les notes. */
   la: number;
+  profil: ProfilSonore;
 }
 
 /** Une écoute, de la mesure du bruit ambiant jusqu'aux notes reconnues. */
@@ -27,8 +29,12 @@ export class SessionEcoute {
   private readonly attaques = new DetecteurAttaque();
   private readonly niveauxAmbiants: number[] = [];
 
-  constructor(private readonly frequenceEchantillonnage: number) {
-    this.analyseur = new Analyseur(frequenceEchantillonnage);
+  constructor(
+    private readonly frequenceEchantillonnage: number,
+    private readonly profil: ProfilSonore = PROFIL_NEUTRE,
+  ) {
+    this.analyseur = new Analyseur(frequenceEchantillonnage, profil);
+    this.suivi.la = profil.la;
   }
 
   /** Renvoie null tant que le bruit ambiant est en cours de mesure. */
@@ -56,6 +62,7 @@ export class SessionEcoute {
       attaque,
       fenetreAccord: this.analyseur.fenetreAccord,
       la: this.suivi.la,
+      profil: this.profil,
     };
   }
 

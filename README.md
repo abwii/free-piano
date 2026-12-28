@@ -14,6 +14,8 @@ Ce que l'application propose :
 - l'import de sa musique en MusicXML, MIDI ou PDF exporté par MuseScore,
   convertie et gardée sur l'appareil, et son export en MusicXML ou MIDI ;
 - un exercice de lecture à vue sur des notes tirées au hasard ;
+- un calibrage à la première visite : quelques notes jouées apprennent à
+  l'application le son du clavier à travers le micro de l'appareil ;
 - une page d'essai pour vérifier que les notes et les accords sont bien reconnus.
 
 ## Essayer en ligne

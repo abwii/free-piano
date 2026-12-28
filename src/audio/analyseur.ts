@@ -1,4 +1,5 @@
-import { detecterHauteur } from './detecteurHauteur';
+import { detecterHauteur, type Hauteur } from './detecteurHauteur';
+import { PROFIL_NEUTRE, type ProfilSonore } from './profil';
 import type { Trame } from './suiviNotes';
 
 export const TAILLE_BLOC = 2048;
@@ -11,7 +12,10 @@ const TAILLE_TRANCHE = 1024;
 export class Analyseur {
   private readonly tampon = new Float32Array(FENETRE_ACCORD);
 
-  constructor(private readonly frequenceEchantillonnage: number) {}
+  constructor(
+    private readonly frequenceEchantillonnage: number,
+    private readonly profil: ProfilSonore = PROFIL_NEUTRE,
+  ) {}
 
   ajouter(bloc: Float32Array): Trame {
     this.tampon.copyWithin(0, bloc.length);
@@ -26,8 +30,15 @@ export class Analyseur {
       niveau: volumeEfficace(bloc),
       niveauMin: Math.min(...tranches),
       niveauFin: tranches[tranches.length - 1],
-      hauteur: detecterHauteur(this.fenetreNote, this.frequenceEchantillonnage),
+      hauteur: this.hauteurJouee(),
     };
+  }
+
+  /** La note de la touche, même si le clavier sonne plus haut qu'elle. */
+  private hauteurJouee(): Hauteur | null {
+    const { seuilOctave, decalage } = this.profil;
+    const hauteur = detecterHauteur(this.fenetreNote, this.frequenceEchantillonnage, seuilOctave);
+    return hauteur && { ...hauteur, frequence: hauteur.frequence / 2 ** (decalage / 12) };
   }
 
   /** Fenêtre utilisée pour reconnaître une note, et repérer une frappe. */

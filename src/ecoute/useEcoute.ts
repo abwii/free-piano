@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ouvrirMicro, type Micro } from '../audio/micro';
 import { SessionEcoute, type Mesure } from '../audio/sessionEcoute';
+import { lireProfil } from '../reglages/calibrage';
 import { useEcranAllume } from './useEcranAllume';
 
 export type EtatEcoute = 'arrete' | 'ouverture' | 'calibrage' | 'pret' | 'refuse' | 'indisponible';
@@ -54,7 +55,7 @@ export function useEcoute(): Ecoute {
         return;
       }
       micro.current = ouvert;
-      session.current = new SessionEcoute(ouvert.frequenceEchantillonnage);
+      session.current = new SessionEcoute(ouvert.frequenceEchantillonnage, lireProfil());
       setEtat('calibrage');
     } catch (erreur) {
       console.error(erreur);

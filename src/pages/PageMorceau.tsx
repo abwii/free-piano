@@ -10,6 +10,7 @@ import { VueRythme } from '../composants/VueRythme';
 import { MORCEAUX, type Morceau } from '../contenu/morceaux';
 import { useEcoute } from '../ecoute/useEcoute';
 import { useLecteur } from '../ecoute/useLecteur';
+import { useSuivi } from '../ecoute/useSuivi';
 import { planifier, type NoteTemps } from '../exercices/rythme';
 import { useImports } from '../progres/useImports';
 import { useProgres } from '../progres/useProgres';
@@ -19,10 +20,12 @@ import {
   choisirPassage,
   depuisLeDebut,
   decouper,
+  dernierDepart,
   deuxMains,
   estPolyphonique,
   lireNotes,
   type Mains,
+  type NotePartition,
 } from '../theorie/partition';
 
 const PIXELS_PAR_TEMPS = 70;
@@ -40,7 +43,7 @@ function Jeu({ morceau }: { morceau: Morceau }) {
   const { t } = useTranslation();
   const langue = useLangue();
   const ecoute = useEcoute();
-  const { enLecture, lire, arreter } = useLecteur();
+  const { enLecture, lire, arreter, position } = useLecteur();
   const { marquer } = useProgres();
   const [vue, setVue] = useState<'partition' | 'tombantes'>('partition');
   const [allure, setAllure] = useState<'attente' | 'rythme'>('attente');
@@ -112,6 +115,8 @@ function Jeu({ morceau }: { morceau: Morceau }) {
         />
         <button
           type="button"
+          // Pendant l'écoute la page défile : le bouton reste sous la main.
+          className={enLecture ? 'flottant' : undefined}
           disabled={notes.length === 0}
           onClick={() => (enLecture ? arreter() : lire(planifier(recalees, morceau.tempo)))}
         >
@@ -182,17 +187,17 @@ function Jeu({ morceau }: { morceau: Morceau }) {
             suspendu={enLecture}
             surReussite={reussir}
           >
-            {(attente) =>
-              vue === 'partition' ? (
-                <Partition
-                  musicXml={morceau.musicXml}
-                  instant={attente.instant}
-                  termine={attente.termine}
-                />
-              ) : (
-                <Chute notes={enTemps} attente={attente} />
-              )
-            }
+            {(attente) => (
+              <Vue
+                vue={vue}
+                morceau={morceau}
+                notes={notes}
+                enTemps={enTemps}
+                attente={attente}
+                enLecture={enLecture}
+                position={position}
+              />
+            )}
           </ModeAttente>
         </>
       )}
@@ -201,16 +206,48 @@ function Jeu({ morceau }: { morceau: Morceau }) {
   );
 }
 
-/** Les notes qui tombent, au pas où l'on en est. */
-function Chute({ notes, attente }: { notes: NoteTemps[]; attente: VueAttente }) {
+interface PropsVue {
+  vue: 'partition' | 'tombantes';
+  morceau: Morceau;
+  notes: NotePartition[];
+  enTemps: NoteTemps[];
+  attente: VueAttente;
+  enLecture: boolean;
+  /** Secondes écoulées depuis le début de l'écoute. */
+  position: () => number;
+}
+
+/** La partition ou les notes qui tombent : au pas de l'exercice, ou de l'écoute. */
+function Vue({ vue, morceau, notes, enTemps, attente, enLecture, position }: PropsVue) {
+  const lireInstant = useCallback(() => {
+    const temps = (notes[0]?.debut ?? 0) + (Math.max(0, position()) * morceau.tempo) / 60;
+    // Le curseur va de note en note ; les notes qui tombent glissent sans arrêt.
+    return vue === 'partition' ? dernierDepart(notes, temps) : temps;
+  }, [vue, morceau.tempo, notes, position]);
+  const ecoute = useSuivi(enLecture, lireInstant);
+  const instant = ecoute ?? attente.instant;
+
+  if (vue === 'partition') {
+    return (
+      <Partition
+        musicXml={morceau.musicXml}
+        instant={instant}
+        termine={ecoute === null && attente.termine}
+      />
+    );
+  }
+  const sonnent = () =>
+    enTemps
+      .filter((note) => note.debut <= instant && instant < note.debut + note.duree)
+      .map((note) => note.midi);
   return (
     <NotesQuiTombent
-      notes={notes}
-      statuts={notes.map((note) => (note.debut < attente.instant ? 'reussie' : 'attendue'))}
-      instant={attente.instant}
+      notes={enTemps}
+      statuts={enTemps.map((note) => (note.debut < instant ? 'reussie' : 'attendue'))}
+      instant={instant}
       pixelsParSeconde={PIXELS_PAR_TEMPS}
-      attendues={attente.attendues}
-      glisse
+      attendues={ecoute === null ? attente.attendues : sonnent()}
+      glisse={ecoute === null}
     />
   );
 }

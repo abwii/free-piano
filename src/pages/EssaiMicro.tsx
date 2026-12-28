@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router';
 import { CommandeMicro, estEnEcoute } from '../composants/CommandeMicro';
 import { Enregistreur } from '../composants/Enregistreur';
 import { VueAccords } from '../composants/VueAccords';
@@ -18,6 +19,11 @@ export function EssaiMicro() {
   return (
     <>
       <h2>{t('micro.titre')}</h2>
+      <p>
+        <Link className="bouton" to="/calibrage">
+          {t('micro.calibrer')}
+        </Link>
+      </p>
       <CommandeMicro ecoute={ecoute} />
 
       {/* Masqué plutôt que retiré : l'exercice en cours survit à une coupure du micro. */}

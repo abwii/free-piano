@@ -5,8 +5,14 @@ import { midiVersFrequence } from '../theorie/notes';
 const AVANCE = 0.15;
 const VOLUME = 0.18;
 
-/** Joue des notes sur le haut-parleur de l'appareil ; renvoie de quoi l'arrêter. */
-export function jouer(plan: NoteTemps[], surFin: () => void): () => void {
+export interface Lecture {
+  arreter: () => void;
+  /** Secondes écoulées depuis la première note. */
+  position: () => number;
+}
+
+/** Joue des notes sur le haut-parleur de l'appareil. */
+export function jouer(plan: NoteTemps[], surFin: () => void): Lecture {
   const contexte = new AudioContext();
   const depart = contexte.currentTime + AVANCE;
   let fin = 0;
@@ -44,5 +50,5 @@ export function jouer(plan: NoteTemps[], surFin: () => void): () => void {
     },
     (fin + AVANCE + 0.3) * 1000,
   );
-  return arreter;
+  return { arreter, position: () => contexte.currentTime - depart };
 }

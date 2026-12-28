@@ -27,6 +27,7 @@ export const en: typeof fr = {
     essayer: 'Try the microphone',
   },
   micro: {
+    calibrer: 'Calibrate my keyboard',
     titre: 'Microphone test',
     activer: 'Turn on the microphone',
     couper: 'Turn off the microphone',
@@ -37,6 +38,26 @@ export const en: typeof fr = {
     pret: 'Microphone ready. Play your keyboard.',
     refuse: 'Microphone access was denied. Allow it in your browser settings.',
     indisponible: 'No usable microphone. Check the connection and that the page uses HTTPS.',
+  },
+  calibrage: {
+    titre: 'Calibrate your keyboard',
+    accroche:
+      'Play a few notes so the app learns how your keyboard sounds through this device’s microphone. It takes less than a minute.',
+    avancement: 'Note {{numero}} of {{total}}',
+    joue: 'Play {{note}} and hold the key.',
+    milieu: '{{note}} is the C closest to the middle of the keyboard.',
+    autre: 'Heard: {{note}}. That is not the note asked for.',
+    passer: 'Skip this note',
+    plusTard: 'Later',
+    continuer: 'Continue',
+    recommencer: 'Start again',
+    reussi: 'Keyboard calibrated.',
+    la: 'Your keyboard’s A: {{la}} Hz.',
+    faible: 'Your microphone barely picks up the base tone of some notes: the app allows for it.',
+    transpose: 'Your keyboard sounds an octave above its keys: the app allows for it.',
+    ambigues:
+      'Still uncertain: {{notes}}. Move the device closer to the keyboard speaker, then start again.',
+    rien: 'No note was recognised. Turn the keyboard up and move the device closer.',
   },
   modes: {
     notes: 'Single notes',

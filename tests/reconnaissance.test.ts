@@ -2,6 +2,7 @@
 /** Chaque partition est jouée par un synthétiseur simulé, puis reconnue. */
 import { describe, expect, it } from 'vitest';
 import { TAILLE_BLOC } from '../src/audio/analyseur';
+import { PROFIL_NEUTRE } from '../src/audio/profil';
 import { SessionEcoute } from '../src/audio/sessionEcoute';
 import { LECONS } from '../src/contenu/lecons';
 import { MORCEAUX } from '../src/contenu/morceaux';
@@ -15,7 +16,11 @@ import { FREQUENCE_TEST, TIMBRE_SYNTHE } from './signaux';
 const RELACHE = 0.07;
 
 /** Synthétise les notes, à la vitesse donnée en secondes par noire. */
-function synthetiser(notes: NotePartition[], secondes: number): Float32Array {
+function synthetiser(
+  notes: NotePartition[],
+  secondes: number,
+  timbre = TIMBRE_SYNTHE,
+): Float32Array {
   const fin = Math.max(...notes.map((n) => n.debut + n.duree)) * secondes + 1;
   const signal = new Float32Array(Math.ceil(fin * FREQUENCE_TEST));
 
@@ -28,9 +33,9 @@ function synthetiser(notes: NotePartition[], secondes: number): Float32Array {
       const enveloppe =
         Math.min(1, i / 240, (longueur - i) / 480) * (0.5 + 0.5 * Math.exp(-i / FREQUENCE_TEST));
       let valeur = 0;
-      for (let rang = 0; rang < TIMBRE_SYNTHE.length; rang++) {
+      for (let rang = 0; rang < timbre.length; rang++) {
         const phase = (2 * Math.PI * fondamentale * (rang + 1) * i) / FREQUENCE_TEST;
-        valeur += TIMBRE_SYNTHE[rang] * Math.sin(phase);
+        valeur += timbre[rang] * Math.sin(phase);
       }
       signal[premier + i] += 0.08 * enveloppe * valeur;
     }
@@ -38,18 +43,28 @@ function synthetiser(notes: NotePartition[], secondes: number): Float32Array {
   return signal;
 }
 
+/** Un débutant joue lentement : au moins une demi-seconde par frappe. */
+const vitesse = (notes: NotePartition[]) =>
+  Math.max(0.8, 0.45 / Math.min(...notes.map((n) => n.duree)));
+
 /** Suit l'exercice tiré de « attendu » pendant qu'on entend « joue ». */
-function travailler(attendu: NotePartition[], secondes: number, joue = attendu) {
+function travailler(
+  attendu: NotePartition[],
+  secondes: number,
+  joue = attendu,
+  timbre = TIMBRE_SYNTHE,
+  profil = PROFIL_NEUTRE,
+) {
   const pas = decouper(attendu);
   const polyphonique = estPolyphonique(pas);
-  const session = new SessionEcoute(FREQUENCE_TEST);
+  const session = new SessionEcoute(FREQUENCE_TEST, profil);
   const juge = new JugeAccord();
   let etat = debutPartition(pas);
 
   const silence = new Float32Array(TAILLE_BLOC);
   for (let i = 0; i < 30; i++) session.traiter(silence);
 
-  const signal = synthetiser(joue, secondes);
+  const signal = synthetiser(joue, secondes, timbre);
   /** Retard de chaque validation sur le début du pas, en secondes. */
   const retards: number[] = [];
   for (let i = 0; i + TAILLE_BLOC <= signal.length; i += TAILLE_BLOC) {
@@ -94,9 +109,7 @@ describe('reconnaissance de chaque partition', () => {
     '%s est suivie sans erreur',
     (_, xml) => {
       const notes = lireNotes(xml);
-      // Un débutant joue lentement : au moins une demi-seconde par frappe.
-      const plusCourte = Math.min(...notes.map((n) => n.duree));
-      const secondes = Math.max(0.8, 0.45 / plusCourte);
+      const secondes = vitesse(notes);
       const { position, total, erreurs, retards } = travailler(notes, secondes);
       expect({ position, erreurs }).toEqual({ position: total, erreurs: 0 });
       // Ni avant la frappe, ni si tard qu'on croirait que rien n'a été entendu.
@@ -142,5 +155,18 @@ describe('les deux mains', () => {
     const notes = morceau('au-clair-deux-mains');
     const premier = notes.filter((n) => n.debut === 0).map((n) => ({ ...n, duree: 8 }));
     expect(travailler(notes, 0.8, premier).position).toBe(1);
+  });
+});
+
+describe('reconnaissance à travers un micro de téléphone', () => {
+  // Le son de base de chaque note est presque perdu.
+  const telephone = [0.12, 1, 0.15, 0.4, 0.1];
+  const profil = { ...PROFIL_NEUTRE, fondamentaleFaible: true };
+
+  it.each([...partitions])('suit « %s » sans erreur', (_, musicXml) => {
+    const notes = lireNotes(musicXml);
+    const bilan = travailler(notes, vitesse(notes), notes, telephone, profil);
+
+    expect(bilan).toMatchObject({ position: bilan.total, erreurs: 0 });
   });
 });

@@ -24,6 +24,7 @@ export const fr = {
     essayer: 'Essayer le micro',
   },
   micro: {
+    calibrer: 'Calibrer mon clavier',
     titre: 'Essai du micro',
     activer: 'Activer le micro',
     couper: 'Couper le micro',
@@ -34,6 +35,28 @@ export const fr = {
     pret: 'Micro prêt. Joue sur ton clavier.',
     refuse: "L'accès au micro est refusé. Autorise-le dans les réglages du navigateur.",
     indisponible: 'Aucun micro utilisable. Vérifie le branchement et que la page est en HTTPS.',
+  },
+  calibrage: {
+    titre: 'Calibrer ton clavier',
+    accroche:
+      'Joue quelques notes pour que l’application apprenne le son de ton clavier, à travers le micro de cet appareil. Cela prend moins d’une minute.',
+    avancement: 'Note {{numero}} sur {{total}}',
+    joue: 'Joue {{note}} et tiens la touche.',
+    milieu: 'Le {{note}} est le Do le plus proche du milieu du clavier.',
+    autre: 'Entendu : {{note}}. Ce n’est pas la note demandée.',
+    passer: 'Passer cette note',
+    plusTard: 'Plus tard',
+    continuer: 'Continuer',
+    recommencer: 'Recommencer',
+    reussi: 'Clavier calibré.',
+    la: 'La de ton clavier : {{la}} Hz.',
+    faible:
+      'Ton micro capte mal le son de base de certaines notes : l’application en tient compte.',
+    transpose:
+      'Ton clavier sonne une octave plus haut que ses touches : l’application en tient compte.',
+    ambigues:
+      'Encore incertaines : {{notes}}. Rapproche l’appareil du haut-parleur du clavier, puis recommence.',
+    rien: 'Aucune note n’a été reconnue. Monte le volume du clavier et rapproche l’appareil.',
   },
   modes: {
     notes: 'Note par note',

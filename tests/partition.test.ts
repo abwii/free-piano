@@ -10,6 +10,7 @@ import {
   choisirPassage,
   decouper,
   depuisLeDebut,
+  dernierDepart,
   estPolyphonique,
   lireNotes,
 } from '../src/theorie/partition';
@@ -111,6 +112,15 @@ describe('import', () => {
 
     const { morceau } = await importerPartition(new File([octets.slice()], 'air.zip'));
     expect(morceau.titre.fr).toBe('air');
+  });
+});
+
+describe('suivi de l’écoute', () => {
+  it('désigne la dernière note commencée', () => {
+    const notes = lireNotes(partition(note('C') + note('D', 2) + note('E')));
+    expect([-1, 0, 0.9, 1, 2.5, 3, 9].map((t) => dernierDepart(notes, t))).toEqual([
+      0, 0, 0, 1, 1, 3, 3,
+    ]);
   });
 });
 

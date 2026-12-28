@@ -1,4 +1,5 @@
 import { fft } from './fft';
+import { PROFIL_NEUTRE } from './profil';
 
 export interface Hauteur {
   frequence: number;
@@ -20,6 +21,7 @@ const SEUIL_RELATIF = 0.9;
 export function detecterHauteur(
   signal: Float32Array,
   frequenceEchantillonnage: number,
+  seuilOctave = PROFIL_NEUTRE.seuilOctave,
 ): Hauteur | null {
   const decalageMax = Math.min(
     Math.ceil(frequenceEchantillonnage / FREQUENCE_MIN) + 1,
@@ -34,13 +36,59 @@ export function detecterHauteur(
   const choisi = pics.find((decalage) => courbe[decalage] >= SEUIL_RELATIF * meilleur)!;
 
   const { position, valeur } = interpolerSommet(courbe, choisi);
-  const frequence = frequenceEchantillonnage / position;
+  let frequence = frequenceEchantillonnage / position;
   const clarte = Math.min(valeur, 1);
 
   if (clarte < CLARTE_MIN || frequence < FREQUENCE_MIN || frequence > FREQUENCE_MAX) {
     return null;
   }
+  if (
+    frequence / 2 >= FREQUENCE_MIN &&
+    traceGrave(signal, frequence, frequenceEchantillonnage) > seuilOctave
+  ) {
+    frequence /= 2;
+  }
   return { frequence, clarte };
+}
+
+/** Force d'une fréquence précise dans le signal. */
+export function amplitude(
+  signal: Float32Array,
+  frequence: number,
+  frequenceEchantillonnage: number,
+): number {
+  const pas = (2 * Math.PI * frequence) / frequenceEchantillonnage;
+  let reel = 0;
+  let imaginaire = 0;
+  for (let i = 0; i < signal.length; i++) {
+    // Fenêtre de Hann : une fréquence voisine ne déborde pas sur celle-ci.
+    const valeur = signal[i] * (0.5 - 0.5 * Math.cos((2 * Math.PI * i) / (signal.length - 1)));
+    reel += valeur * Math.cos(pas * i);
+    imaginaire += valeur * Math.sin(pas * i);
+  }
+  return Math.hypot(reel, imaginaire);
+}
+
+/**
+ * Un petit haut-parleur et un micro de téléphone perdent souvent le son de base
+ * d'une note : la période entendue est alors celle de l'octave au-dessus. Il en
+ * reste des traces que la note du dessus ne peut pas produire, à la moitié, aux
+ * trois moitiés et aux cinq moitiés de sa fréquence.
+ *
+ * Renvoie la force de ces traces rapportée au reste, ou 0 si ce n'est que du bruit.
+ */
+export function traceGrave(
+  signal: Float32Array,
+  frequence: number,
+  frequenceEchantillonnage: number,
+): number {
+  const force = (rang: number) => amplitude(signal, rang * frequence, frequenceEchantillonnage);
+  const reference = Math.max(force(1), force(2), force(3));
+  const trace = Math.max(force(0.5), force(1.5), force(2.5));
+  // Le bruit de fond se mesure là où aucune des deux notes n'a d'harmonique.
+  const creux = [0.75, 1.25, 1.75, 2.25].map(force).sort((a, b) => a - b);
+  const plancher = (creux[1] + creux[2]) / 2;
+  return reference > 0 && trace > 5 * plancher ? trace / reference : 0;
 }
 
 /** NSDF : autocorrélation normalisée, calculée à l'aide de la FFT. */

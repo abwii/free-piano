@@ -99,6 +99,16 @@ export function choisirPassage(notes: NotePartition[], de: number, a: number): N
   return notes.filter((note) => note.mesure >= de && note.mesure <= a);
 }
 
+/** Le moment où commencent les notes en train de sonner. Les notes sont dans l'ordre. */
+export function dernierDepart(notes: NotePartition[], instant: number): number {
+  let depart = notes[0]?.debut ?? 0;
+  for (const note of notes) {
+    if (note.debut > instant + MARGE) break;
+    depart = note.debut;
+  }
+  return depart;
+}
+
 /** Ramène le début au temps zéro, pour écouter ou jouer un passage sans attente. */
 export function depuisLeDebut(notes: NotePartition[]): NotePartition[] {
   const origine = notes[0]?.debut ?? 0;

@@ -3,14 +3,17 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from '../src/App';
+import { jouer } from '../src/audio/lecteur';
 import { TAILLE_BLOC } from '../src/audio/analyseur';
 import { ouvrirMicro } from '../src/audio/micro';
+import { MORCEAUX } from '../src/contenu/morceaux';
 import { ecrireSerie } from '../src/exercices/lecture';
 import '../src/i18n';
 import { FournisseurReglages } from '../src/reglages/FournisseurReglages';
 import { FREQUENCE_TEST, son } from './signaux';
 
 vi.mock('../src/audio/micro', () => ({ ouvrirMicro: vi.fn() }));
+vi.mock('../src/audio/lecteur', () => ({ jouer: vi.fn() }));
 // Le dessin de la partition demande un vrai navigateur.
 vi.mock('../src/composants/Partition', () => ({
   Partition: ({ instant }: { instant: number }) => <p>curseur {instant}</p>,
@@ -22,6 +25,7 @@ const fermer = vi.fn(() => Promise.resolve());
 
 beforeEach(() => {
   localStorage.setItem('freepiano.reglages', '{"langue":"fr","notation":"solfege"}');
+  localStorage.setItem('freepiano.calibrage', '{}');
   fermer.mockClear();
   vi.mocked(ouvrirMicro).mockImplementation((surBloc) => {
     envoyer = (signal) => {
@@ -57,6 +61,32 @@ async function activerLeMicro() {
 }
 
 describe('application', () => {
+  it('propose le calibrage à la première visite, sans l’imposer', async () => {
+    localStorage.removeItem('freepiano.calibrage');
+    afficher();
+    expect(await screen.findByRole('heading', { name: 'Calibrer ton clavier' })).toBeTruthy();
+    expect(screen.queryByRole('link', { name: 'Morceaux' })).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Plus tard' }));
+    expect(screen.getByRole('link', { name: 'Essayer le micro' })).toBeTruthy();
+    expect(localStorage.getItem('freepiano.calibrage')).not.toBeNull();
+  });
+
+  it('calibre le clavier note après note', async () => {
+    localStorage.removeItem('freepiano.calibrage');
+    afficher();
+    await screen.findByRole('heading', { name: 'Calibrer ton clavier' });
+    await activerLeMicro();
+    for (const midi of [60, 64, 67, 72, 55, 48]) envoyer(son(midi, 8 * TAILLE_BLOC));
+
+    expect(screen.getByText(/Clavier calibré/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Continuer' }));
+    expect(JSON.parse(localStorage.getItem('freepiano.calibrage')!)).toMatchObject({
+      decalage: 0,
+      fondamentaleFaible: false,
+    });
+  });
+
   it('bascule en anglais', () => {
     afficher();
     fireEvent.change(screen.getByLabelText('Langue'), { target: { value: 'en' } });
@@ -192,6 +222,24 @@ describe('application', () => {
     fireEvent.change(champ, { target: { files: [new File(['bonjour'], 'notes.xml')] } });
 
     expect(await screen.findByText(/pas pu être lu/)).toBeTruthy();
+  });
+
+  it('fait avancer la partition pendant l’écoute, puis la remet à sa place', async () => {
+    let secondes = 0;
+    const arreter = vi.fn();
+    vi.mocked(jouer).mockReturnValue({ arreter, position: () => secondes });
+    const { tempo } = MORCEAUX.find((morceau) => morceau.id === 'ode-a-la-joie')!;
+
+    afficher('/morceaux/ode-a-la-joie');
+    expect(await screen.findByText('curseur 0')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Écouter' }));
+    // Au milieu de la troisième note.
+    secondes = (2.5 * 60) / tempo;
+    expect(await screen.findByText('curseur 2')).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: "Arrêter l'écoute" }));
+    expect(arreter).toHaveBeenCalled();
+    expect(screen.getByText('curseur 0')).toBeTruthy();
   });
 
   it('ne fait travailler que les mesures choisies', async () => {

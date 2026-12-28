@@ -1,28 +1,30 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { jouer } from '../audio/lecteur';
+import { jouer, type Lecture } from '../audio/lecteur';
 import type { NoteTemps } from '../exercices/rythme';
 
 /** Fait entendre des notes, et les coupe quand on quitte la page. */
 export function useLecteur() {
   const [enLecture, setEnLecture] = useState(false);
-  const couper = useRef<(() => void) | null>(null);
+  const lecture = useRef<Lecture | null>(null);
 
   const arreter = useCallback(() => {
-    couper.current?.();
-    couper.current = null;
+    lecture.current?.arreter();
+    lecture.current = null;
     setEnLecture(false);
   }, []);
 
   const lire = useCallback(
     (plan: NoteTemps[]) => {
       arreter();
-      couper.current = jouer(plan, () => setEnLecture(false));
+      lecture.current = jouer(plan, () => setEnLecture(false));
       setEnLecture(true);
     },
     [arreter],
   );
 
-  useEffect(() => () => couper.current?.(), []);
+  useEffect(() => () => lecture.current?.arreter(), []);
 
-  return { enLecture, lire, arreter };
+  const position = useCallback(() => lecture.current?.position() ?? 0, []);
+
+  return { enLecture, lire, arreter, position };
 }

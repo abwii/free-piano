@@ -1,5 +1,6 @@
 import { LA_REFERENCE, midiVersFrequence, noteLaPlusProche } from '../theorie/notes';
 import { fft } from './fft';
+import { PROFIL_NEUTRE, type ProfilSonore } from './profil';
 
 export interface Pic {
   frequence: number;
@@ -47,6 +48,19 @@ export function extrairePics(signal: Float32Array, frequenceEchantillonnage: num
   return pics;
 }
 
+/** Les sommets du spectre, ramenés aux touches jouées. */
+export function picsJoues(
+  signal: Float32Array,
+  frequenceEchantillonnage: number,
+  { decalage }: ProfilSonore = PROFIL_NEUTRE,
+): Pic[] {
+  const facteur = 2 ** (decalage / 12);
+  return extrairePics(signal, frequenceEchantillonnage).map((pic) => ({
+    ...pic,
+    frequence: pic.frequence / facteur,
+  }));
+}
+
 /**
  * Vérifie qu'un accord connu à l'avance est bien joué. C'est beaucoup plus
  * fiable que de deviner des notes quelconques.
@@ -60,16 +74,24 @@ export function analyserAccord(
   la = LA_REFERENCE,
   /** Notes qui ont le droit de sonner en plus, sans être exigées. */
   tolerees: number[] = [],
+  /** Le micro capte mal le son de base : les harmoniques comptent alors. */
+  fondamentaleFaible = false,
 ): AnalyseAccord {
   const admises = [...attendues, ...tolerees];
   const maximum = Math.max(0, ...pics.map((pic) => pic.amplitude));
-  const contient = (frequence: number) =>
-    pics.some((p) => p.amplitude >= 0.12 * maximum && ecartEnCents(p.frequence, frequence) < 40);
+  const contient = (frequence: number, part = 0.12) =>
+    pics.some((p) => p.amplitude >= part * maximum && ecartEnCents(p.frequence, frequence) < 40);
 
   const presentes = attendues.filter((midi) => {
     const fondamentale = midiVersFrequence(midi, la);
     // Dans le grave, un petit haut-parleur restitue mal la fondamentale.
-    return contient(fondamentale) || (fondamentale < 130 && contient(2 * fondamentale));
+    if (contient(fondamentale) || (fondamentale < 130 && contient(2 * fondamentale))) return true;
+    // Son double doit sonner, et une trace prouver qu'il ne s'agit pas de l'octave au-dessus.
+    return (
+      fondamentaleFaible &&
+      contient(2 * fondamentale) &&
+      (contient(fondamentale, 0.05) || contient(3 * fondamentale, 0.05))
+    );
   });
   const manquantes = attendues.filter((midi) => !presentes.includes(midi));
 
